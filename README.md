@@ -1,5 +1,7 @@
 # Knolo Agent Incident Response Composed Pack + Security Reviewer Persona
 
+[![Verify Knolo Composed Pack](https://github.com/Matheus3246/knolo-agent-ir-composed-pack/actions/workflows/verify.yml/badge.svg)](https://github.com/Matheus3246/knolo-agent-ir-composed-pack/actions/workflows/verify.yml)
+
 An open-licensed (**Apache-2.0**) [Knolo](https://github.com/HiveForensics-AI/knolo-core) V5 **Incident Response Pack** that cryptographically cites the upstream [`Matheus3246/knolo-agent-security-pack`](https://github.com/Matheus3246/knolo-agent-security-pack) via `knolo compose` + `knolo attest`, ships dual portable query receipts (ordinary and `--redact`) with a `knolo-verified-answer-v1` citation, and includes a signed **`knolo persona`** Security Reviewer voice pack verifiable completely offline.
 
 > **Epistemic boundary:** A receipt is an integrity check. A `cited` composition attestation verifies that the record names its pinned members and recomputes `compositionRoot` offline. A KITE persona verdict describes the boundary contract (`unmet: []`). None of these checks prove universal truth, factual completeness, or operational safety.
