@@ -1,0 +1,28 @@
+{
+  "format": "composition-record-1",
+  "version": 1,
+  "compositionRoot": "sha256-08d0d1e81efd40706269bbd8d1144420542e3e7c66b4cc9e0cdefe828d745e7b",
+  "host": {
+    "kind": "v5-image",
+    "stateRoot": "sha256-2773b66e9bf57a122d24803160a299331c854cd38d89dd61aaa13ab9731684c7",
+    "objectRoot": "sha256-c94a201d4ab1587c0b548e750206ca82087d6f04cd3972a2ac36551c1d778b52",
+    "commitDigest": "sha256-67f80e14c920de93ee713032649b93085ce99c3667ec6a1b8c50a85e30c3ee0c"
+  },
+  "availability": "material",
+  "policy": {
+    "default": "allow",
+    "allow": [],
+    "deny": []
+  },
+  "members": [
+    {
+      "alias": "security-hardening-upstream",
+      "kind": "v5-image",
+      "role": "dependency",
+      "stateRoot": "sha256-451ab58935d71ae26ef2b15fa05d912967a957b67b57bcf5d4d580fcb845a43e",
+      "objectRoot": "sha256-7f6b0cc2a54b0bc10216f583da67ea26abcc346ab2e8168d62c6696c4ef7e039",
+      "commitDigest": "sha256-17b7e9e4432e89a5fd560e97da4d8bf1117b873cefcf47bd848cbe025a7c9619",
+      "sha256": "sha256-ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da"
+    }
+  ]
+}

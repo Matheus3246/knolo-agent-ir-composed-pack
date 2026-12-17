@@ -1,0 +1,158 @@
+// Offline-only verification of all committed artifacts in knolo-agent-ir-composed-pack.
+// Requires zero private keys and zero network access when KNOLO_CLI is set
+// (or uses `npx -y @knolo/cli@6.2.12` when KNOLO_CLI is omitted).
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const packRoot = path.resolve(here, '..');
+
+function runKnolo(args, { allowFail = false } = {}) {
+  const customCli = process.env.KNOLO_CLI?.trim();
+  const cmd = customCli ? process.execPath : 'npx';
+  const fullArgs = customCli
+    ? [customCli, ...args]
+    : ['-y', '@knolo/cli@6.2.12', ...args];
+  const res = spawnSync(cmd, fullArgs, {
+    cwd: packRoot,
+    encoding: 'utf8',
+    env: process.env,
+  });
+  if (!allowFail && res.status !== 0) {
+    process.stdout.write(res.stdout || '');
+    process.stderr.write(res.stderr || '');
+    throw new Error(`knolo ${args.join(' ')} exited ${res.status}`);
+  }
+  return res;
+}
+
+const derivedV5 = path.join(packRoot, 'verification/skills.v5');
+const upstreamV5 = path.join(
+  packRoot,
+  'verification/upstream/security-pack-skills.v5'
+);
+const compositionDir = path.join(packRoot, 'verification/composition');
+const attestationPath = path.join(compositionDir, 'attestation.json');
+const ordinaryReceipt = path.join(
+  packRoot,
+  'verification/receipts/query-receipt-ordinary.json'
+);
+const redactedReceipt = path.join(
+  packRoot,
+  'verification/receipts/query-receipt-redacted.json'
+);
+const verifiedAnswerPath = path.join(
+  packRoot,
+  'verification/receipts/verified-answer.json'
+);
+const personaImage = path.join(packRoot, 'persona/dist/security-reviewer.knolo');
+const personaFixtures = path.join(
+  packRoot,
+  'persona/security-reviewer/fixtures.json'
+);
+
+// 1. Verify standalone derived + upstream V5 images.
+runKnolo(['verify', derivedV5]);
+runKnolo(['verify', upstreamV5]);
+const upstreamSha = crypto
+  .createHash('sha256')
+  .update(readFileSync(upstreamV5))
+  .digest('hex');
+assert.equal(
+  upstreamSha,
+  'ec887b23d645b37e874b4ddf53d0bc6ba59023c4015a6768647a67844406e0da',
+  'upstream byteSha256 must match Matheus3246/knolo-agent-security-pack'
+);
+
+// 2. Verify composition + cited attestation + negative tamper check.
+assert.match(runKnolo(['compose', 'verify', compositionDir]).stdout, /VERIFIED/);
+assert.match(
+  runKnolo(['attest', 'verify', attestationPath, '--composition', compositionDir])
+    .stdout,
+  /VERIFIED/
+);
+
+const tmp = mkdtempSync(path.join(os.tmpdir(), 'knolo-ir-verify-'));
+try {
+  const tamperedComp = path.join(tmp, 'composition');
+  cpSync(compositionDir, tamperedComp, { recursive: true });
+  const member = path.join(
+    tamperedComp,
+    'members/security-hardening-upstream.knolo'
+  );
+  const bytes = readFileSync(member);
+  bytes[bytes.length - 1] ^= 1;
+  writeFileSync(member, bytes);
+  const tamperRes = runKnolo(['compose', 'verify', tamperedComp], {
+    allowFail: true,
+  });
+  assert.notEqual(tamperRes.status, 0);
+  assert.match(
+    `${tamperRes.stdout}\n${tamperRes.stderr}`,
+    /COMPOSITION_DIGEST_MISMATCH/
+  );
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
+
+// 3. Verify ordinary + --redact receipts & exact verified-answer bundleSha256.
+const ordOut = JSON.parse(
+  runKnolo(['receipt', 'verify', ordinaryReceipt, '--pack', derivedV5]).stdout
+);
+const redOut = JSON.parse(
+  runKnolo(['receipt', 'verify', redactedReceipt, '--pack', derivedV5]).stdout
+);
+assert.equal(ordOut.ok, true);
+assert.equal(ordOut.redactedCaller, false);
+assert.equal(redOut.ok, true);
+assert.equal(redOut.redactedCaller, true);
+
+const cited = JSON.parse(
+  runKnolo(['receipt', 'cite', redactedReceipt, '--pack', derivedV5]).stdout
+);
+const expectedAnswer = JSON.parse(readFileSync(verifiedAnswerPath, 'utf8'));
+assert.equal(cited.bundleSha256, expectedAnswer.bundleSha256);
+
+// 4. Verify Security Reviewer persona pack, eval fixtures, and --withdrawn fail-closed check.
+const personaVerify = JSON.parse(
+  runKnolo(['persona', 'verify', personaImage, '--json']).stdout
+);
+assert.equal(personaVerify.ok, true);
+assert.deepEqual(personaVerify.unmet, []);
+
+const personaEval = JSON.parse(
+  runKnolo(['persona', 'eval', personaImage, '--fixtures', personaFixtures, '--json'])
+    .stdout
+);
+assert.equal(personaEval.ok, true);
+
+const withdrawnRes = runKnolo(
+  ['persona', 'verify', personaImage, '--withdrawn', 'exemplars/triage.md', '--json'],
+  { allowFail: true }
+);
+assert.notEqual(withdrawnRes.status, 0);
+
+console.log(
+  JSON.stringify(
+    {
+      ok: true,
+      derivedV5Verified: true,
+      upstreamV5MatchesSecurityPack: true,
+      compositionVerified: true,
+      attestationVerified: true,
+      tamperCheck: 'COMPOSITION_DIGEST_MISMATCH',
+      receiptsVerified: true,
+      bundleSha256: cited.bundleSha256,
+      personaStateRoot: personaVerify.stateRoot,
+      personaVerdict: personaVerify.verdict,
+      personaWithdrawnFailedClosed: true,
+    },
+    null,
+    2
+  )
+);

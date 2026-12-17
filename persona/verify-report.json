@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "stateRoot": "sha256-7bfebb9a9caa18b5a6239e4f0a0a1038ba46ffdc26bd1b13e4fb526489dc68f8",
+  "verdict": "UNDERDETERMINED",
+  "unmet": [],
+  "note": "A receipt is an integrity check. It does not mean a claim is proven."
+}

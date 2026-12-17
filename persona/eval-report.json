@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "score": 0.9192,
+  "stateRoot": "sha256-7bfebb9a9caa18b5a6239e4f0a0a1038ba46ffdc26bd1b13e4fb526489dc68f8",
+  "receiptId": "pr_c1559cd0ef268025d319cc82",
+  "excerpts": [
+    "sha256-4b425458720b5b3422ddfd9ec9ea55803d4df62bbd880b453aba8994d67038fd",
+    "sha256-5ab60d7ded1b52e8b080eda0d723047d2cc2f31f240da870a8e3c4e5f3ff01fa",
+    "sha256-8a90295ced61b299873fd71710341f180596d43c60fe33c1064fa9c8bc151991"
+  ],
+  "note": "A receipt is an integrity check. It does not mean a claim is proven."
+}

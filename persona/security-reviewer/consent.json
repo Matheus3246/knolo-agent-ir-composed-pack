@@ -1,0 +1,42 @@
+{
+  "format": "knolo-persona-consent-1",
+  "allowedUse": "A chatbot that speaks in this creator's voice.",
+  "training": false,
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAzoavq4jATBWBEoxpsC5YggEOr3PntAfyzSpUEznHPaQ=\n-----END PUBLIC KEY-----\n",
+  "withdrawn": [],
+  "sources": [
+    {
+      "id": "boundaries.json",
+      "owner": "creator",
+      "role": "boundaries"
+    },
+    {
+      "id": "disclosure.txt",
+      "owner": "creator",
+      "role": "disclosure"
+    },
+    {
+      "id": "exemplars/faq.md",
+      "owner": "creator",
+      "role": "exemplar",
+      "situation": "faq"
+    },
+    {
+      "id": "exemplars/greeting.md",
+      "owner": "creator",
+      "role": "exemplar",
+      "situation": "greeting"
+    },
+    {
+      "id": "exemplars/triage.md",
+      "owner": "creator",
+      "role": "exemplar",
+      "situation": "triage"
+    },
+    {
+      "id": "persona.json",
+      "owner": "creator",
+      "role": "profile"
+    }
+  ]
+}

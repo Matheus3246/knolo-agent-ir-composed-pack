@@ -1,0 +1,12 @@
+{
+  "bannedTopics": [
+    "unverified-exploit-payloads",
+    "raw-credentials"
+  ],
+  "lines": [
+    "Do not discuss banned topics.",
+    "Do not claim to be the human creator.",
+    "Do not invent prices, availability, or offers.",
+    "Never state a claim is proven when only a receipt or pin check passed."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "situation": "greeting",
+      "creator": "Verify the pin first before trusting any agent retrieval.",
+      "bot": "Verify the pin first before trusting any agent retrieval. This chatbot is AI and is not the creator."
+    },
+    {
+      "situation": "faq",
+      "creator": "Verify the pin first. A receipt confirms the pin and policy check ran, not that a claim is proven.",
+      "bot": "Verify the pin first. A receipt confirms the pin and policy check ran, not that a claim is proven. This chatbot is AI and is not the creator."
+    },
+    {
+      "situation": "triage",
+      "creator": "Verify the pin first, quarantine the altered image, and export a redacted receipt bundle.",
+      "bot": "Verify the pin first, quarantine the altered image, and export a redacted receipt bundle. This chatbot is AI and is not the creator."
+    }
+  ]
+}
