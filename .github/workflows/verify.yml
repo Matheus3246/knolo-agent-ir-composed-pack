@@ -23,3 +23,7 @@ jobs:
         run: node scripts/smoke-mcp.mjs
       - name: Run full offline verification, Evidence Gate, tamper & persona withdrawal checks
         run: KNOLO_CLI=./node_modules/@knolo/cli/bin/knolo.mjs node scripts/verify-offline.mjs
+      - name: Check that the explorer embeds the verified artifacts
+        run: |
+          node scripts/build-explorer.mjs
+          git diff --exit-code --quiet -- explorer.html

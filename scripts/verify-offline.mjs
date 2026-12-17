@@ -64,6 +64,11 @@ const personaFixtures = path.join(
   'persona/security-reviewer/fixtures.json'
 );
 
+function compareReport(relativePath, live) {
+  const saved = JSON.parse(readFileSync(path.join(packRoot, relativePath), 'utf8'));
+  assert.deepEqual(saved, live, `${relativePath} differs from replay`);
+}
+
 // 1. Verify standalone derived + upstream V5 images.
 const { sha256, stateRoot } = JSON.parse(
   readFileSync(path.join(packRoot, 'verification/pins.json'), 'utf8')
@@ -123,6 +128,8 @@ const ordOut = JSON.parse(
 const redOut = JSON.parse(
   runKnolo(['receipt', 'verify', redactedReceipt, '--pack', derivedV5]).stdout
 );
+compareReport('verification/receipts/verify-ordinary.json', ordOut);
+compareReport('verification/receipts/verify-redacted.json', redOut);
 assert.equal(ordOut.ok, true);
 assert.equal(ordOut.redactedCaller, false);
 assert.equal(redOut.ok, true);
@@ -139,6 +146,7 @@ assert.deepEqual(cited, expectedAnswer, 'committed citation must match receipt c
 const personaVerify = JSON.parse(
   runKnolo(['persona', 'verify', personaImage, '--json']).stdout
 );
+compareReport('persona/verify-report.json', personaVerify);
 assert.equal(personaVerify.ok, true);
 assert.deepEqual(personaVerify.unmet, []);
 
@@ -146,6 +154,7 @@ const personaEval = JSON.parse(
   runKnolo(['persona', 'eval', personaImage, '--fixtures', personaFixtures, '--json'])
     .stdout
 );
+compareReport('persona/eval-report.json', personaEval);
 assert.equal(personaEval.ok, true);
 
 const withdrawnRes = runKnolo(
@@ -166,6 +175,9 @@ for (const mode of ['contested', 'abstain']) {
   const resJson = JSON.parse(
     readFileSync(path.join(egDir, `result-${mode}.json`), 'utf8')
   );
+  assert.equal(reqJson.imagePath, 'verification/skills.v5');
+  assert.equal(reqJson.policy.onConflict, mode);
+  compareReport('verification/policy.json', reqJson.policy.knowledge);
   const liveReq = {
     image: derivedBytes,
     principal: reqJson.principal,
@@ -176,6 +188,12 @@ for (const mode of ['contested', 'abstain']) {
   const replayed = eg.evaluateEvidenceGateV1(liveReq);
   assert.deepEqual(replayed, resJson, `replayed ${mode} result must match committed file`);
   assert.equal(resJson.overall, mode === 'contested' ? 'contested' : 'unknown');
+
+  // These quotes are displayed in the explorer separately from the certificate.
+  compareReport(
+    `verification/evidence-gate/explain-${mode}.json`,
+    eg.explainEvidenceGateV1(replayed, liveReq)
+  );
 
   const tampered = structuredClone(resJson);
   tampered.overall = 'supported';
