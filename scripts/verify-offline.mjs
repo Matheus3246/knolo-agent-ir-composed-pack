@@ -57,6 +57,14 @@ const personaFixtures = path.join(
 );
 
 // 1. Verify standalone derived + upstream V5 images.
+const { sha256, stateRoot } = JSON.parse(
+  readFileSync(path.join(packRoot, 'verification/pins.json'), 'utf8')
+).scopes.skills;
+assert.equal(
+  crypto.createHash('sha256').update(readFileSync(derivedV5)).digest('hex'),
+  sha256,
+  'derived image must match pins.json'
+);
 runKnolo(['verify', derivedV5]);
 runKnolo(['verify', upstreamV5]);
 const upstreamSha = crypto
@@ -116,7 +124,8 @@ const cited = JSON.parse(
   runKnolo(['receipt', 'cite', redactedReceipt, '--pack', derivedV5]).stdout
 );
 const expectedAnswer = JSON.parse(readFileSync(verifiedAnswerPath, 'utf8'));
-assert.equal(cited.bundleSha256, expectedAnswer.bundleSha256);
+assert.deepEqual(cited.pack, { byteSha256: sha256, stateRoot });
+assert.deepEqual(cited, expectedAnswer, 'committed citation must match receipt cite');
 
 // 4. Verify Security Reviewer persona pack, eval fixtures, and --withdrawn fail-closed check.
 const personaVerify = JSON.parse(
