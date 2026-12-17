@@ -29,6 +29,13 @@ An open-licensed (**Apache-2.0**) [Knolo](https://github.com/HiveForensics-AI/kn
 
 > **Key hygiene:** The Ed25519 signing key (`creator-private.pem`) used during `knolo persona build` is generated ephemerally in an OS temporary directory and is **never** written to or committed in this repository. Only the public key in `consent.json` and the signed `.knolo` image are committed, enabling full offline verification without private key material.
 
+### 3. Offline Interactive Explorer (`explorer.html`)
+
+Open [`explorer.html`](explorer.html) directly in any browser (zero external scripts or network calls), or inspect the live static build at **[`https://matheus3246.github.io/knolo-agent-ir-composed-pack/explorer.html`](https://matheus3246.github.io/knolo-agent-ir-composed-pack/explorer.html)**, to:
+- Trace the two-repo composition lineage (`knolo-agent-security-pack` → `knolo-agent-ir-composed-pack` → `compositionRoot` → `cited` `attestationRoot`).
+- Recompute `verified-answer.json` `bundleSha256` live in-browser via Web Crypto SHA-256 and click **Simulate 1-Char Receipt Tamper** (or upload a local `.json` bundle).
+- Inspect the side-by-side **Ordinary vs `--redact`** receipt diff, the **Security Reviewer Persona** boundary contract + eval receipt, and all four incident-response playbooks.
+
 ## Replay a fresh MCP query
 
 Use Node 22 or later from the repository root. Only installation needs network access.
