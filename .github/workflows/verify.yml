@@ -17,9 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install the CLI, MCP server and client
-        run: npm install --no-save --ignore-scripts @knolo/cli@6.2.12 @knolo/mcp@0.2.5 @modelcontextprotocol/sdk@1.26.0
+      - name: Install the CLI, Evidence Gate, MCP server and client
+        run: npm install --no-save --ignore-scripts @knolo/cli@6.2.12 @knolo/evidence-gate@0.1.1 @knolo/mcp@0.2.5 @modelcontextprotocol/sdk@1.26.0
       - name: Replay a fresh query after closing the MCP server
         run: node scripts/smoke-mcp.mjs
-      - name: Run full offline verification, tamper & persona withdrawal checks
+      - name: Run full offline verification, Evidence Gate, tamper & persona withdrawal checks
         run: KNOLO_CLI=./node_modules/@knolo/cli/bin/knolo.mjs node scripts/verify-offline.mjs

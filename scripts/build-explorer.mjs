@@ -53,6 +53,19 @@ const skills = readdirSync(skillsDir)
     markdown: readFileSync(path.join(skillsDir, slug, 'SKILL.md'), 'utf8'),
   }));
 
+const egDir = path.join(verifyDir, 'evidence-gate');
+const evidenceGate = {
+  contested: {
+    result: readJson(path.join(egDir, 'result-contested.json')),
+    explain: readJson(path.join(egDir, 'explain-contested.json')),
+  },
+  abstain: {
+    result: readJson(path.join(egDir, 'result-abstain.json')),
+    explain: readJson(path.join(egDir, 'explain-abstain.json')),
+    resultRaw: readFileSync(path.join(egDir, 'result-abstain.json'), 'utf8'),
+  },
+};
+
 const payload = {
   pins,
   composition,
@@ -80,6 +93,7 @@ const payload = {
     eval: personaEval,
   },
   skills,
+  evidenceGate,
 };
 
 const embeddedJson = JSON.stringify(payload).replace(/<\//g, '<\\/');
@@ -210,6 +224,7 @@ const html = `<!doctype html>
       <button class="tab" data-view="receipts">2. Ordinary vs --redact Receipts</button>
       <button class="tab" data-view="persona">3. Signed Security Reviewer Persona</button>
       <button class="tab" data-view="skills">4. Four IR Playbooks</button>
+      <button class="tab" data-view="evidence-gate">5. Evidence Gate (Contested vs Abstain)</button>
     </div>
   </div>
 </header>
@@ -301,6 +316,59 @@ const html = `<!doctype html>
         <h2 id="skill-title"></h2>
         <pre id="skill-content"></pre>
       </div>
+    </div>
+  </section>
+
+  <section id="view-evidence-gate" class="view">
+    <div class="card" style="margin-bottom:14px;">
+      <h2>
+        <span><code>@knolo/evidence-gate</code> Contested-Claim Abstention Proof (<code>evidence-gate-v1</code>)</span>
+        <span class="badge info">onConflict: contested vs abstain</span>
+      </h2>
+      <p style="margin:0;color:var(--muted);font-size:13px;">
+        Evaluates two IR claims grounded directly in UTF-8 byte spans of the committed <code>verification/skills.v5</code> image under <code>verification/policy.json</code> (<code>principal: "box:reader"</code>). Claim 2 pairs a supporting packaging span against the pack's own epistemic boundary clause, proving deterministic conflict escalation (<code>overall: "contested"</code>) vs explicit abstention (<code>overall: "unknown"</code>) with distinct cryptographic <code>certificateRoot</code> and <code>replayHash</code> digests.
+      </p>
+    </div>
+
+    <div class="grid" style="margin-bottom:14px;">
+      <div class="card">
+        <h2><span>Policy A: <code>onConflict: "contested"</code></span><span class="badge warn" id="eg-contested-badge">overall: contested</span></h2>
+        <div class="kv" id="eg-contested-kv"></div>
+      </div>
+      <div class="card">
+        <h2><span>Policy B: <code>onConflict: "abstain"</code></span><span class="badge info" id="eg-abstain-badge">overall: unknown</span></h2>
+        <div class="kv" id="eg-abstain-kv"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h2>
+        <span>Live In-Browser Certificate Tamper Check (<code>result-abstain.json</code>)</span>
+        <span id="eg-crypto-badge" class="badge ok">VERIFYING...</span>
+      </h2>
+      <p style="margin:0;color:var(--muted);font-size:13px;">
+        Verifies the committed <code>verification/evidence-gate/result-abstain.json</code> SHA-256 via Web Crypto and demonstrates that changing <code>"overall": "unknown"</code> to <code>"overall": "supported"</code> immediately invalidates the certificate (and fails <code>verifyEvidenceGateV1</code> offline and in CI).
+      </p>
+      <div class="controls">
+        <button class="btn" id="btn-eg-clean">Verify Committed Abstain Certificate</button>
+        <button class="btn danger" id="btn-eg-tamper">Simulate Claim-Override Tamper ("unknown" -&gt; "supported")</button>
+      </div>
+      <div id="eg-crypto-status" class="status-banner ok">Computing SHA-256...</div>
+      <div class="kv">
+        <div class="kv-row">
+          <div class="kv-label">Committed <code>result-abstain.json</code> SHA-256</div>
+          <div class="digest" id="eg-expected-sha"></div>
+        </div>
+        <div class="kv-row">
+          <div class="kv-label">Computed Web Crypto SHA-256</div>
+          <div class="digest" id="eg-computed-sha"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span>Quoted Evidence Spans &amp; Claim Explanations (<code>explainEvidenceGateV1</code>)</span><span class="badge ok">2 claims · 3 spans</span></h2>
+      <pre id="eg-explain-json"></pre>
     </div>
   </section>
 </main>
@@ -496,6 +564,61 @@ const html = `<!doctype html>
     listEl.appendChild(btn);
   });
   selectSkill(0);
+
+  // 5. Evidence Gate (Contested vs Abstain)
+  const egC = data.evidenceGate.contested.result;
+  const egA = data.evidenceGate.abstain.result;
+  document.getElementById('eg-contested-kv').append(
+    kvRow('overall', egC.overall),
+    kvRow('Claim 1 (claim-pin-strictness)', egC.claims[0].decision + ' · ' + egC.claims[0].reasons.join(', ')),
+    kvRow('Claim 2 (claim-receipt-scope)', egC.claims[1].decision + ' · ' + egC.claims[1].reasons.join(', ')),
+    kvRow('certificateRoot', egC.certificateRoot),
+    kvRow('replayHash', egC.replayHash),
+    kvRow('Bound stateRoot / policyRoot', egC.stateRoot + ' / ' + egC.policyRoot)
+  );
+  document.getElementById('eg-abstain-kv').append(
+    kvRow('overall', egA.overall + ' (abstained on contested claim)'),
+    kvRow('Claim 1 (claim-pin-strictness)', egA.claims[0].decision + ' · ' + egA.claims[0].reasons.join(', ')),
+    kvRow('Claim 2 (claim-receipt-scope)', egA.claims[1].decision + ' · ' + egA.claims[1].reasons.join(', ')),
+    kvRow('certificateRoot', egA.certificateRoot),
+    kvRow('replayHash', egA.replayHash),
+    kvRow('Bound stateRoot / policyRoot', egA.stateRoot + ' / ' + egA.policyRoot)
+  );
+  document.getElementById('eg-explain-json').textContent = JSON.stringify(
+    {
+      contested: data.evidenceGate.contested.explain,
+      abstain: data.evidenceGate.abstain.explain,
+    },
+    null,
+    2
+  );
+
+  let expectedEgSha = '';
+  async function verifyEgText(text, label) {
+    const computed = await sha256Prefixed(new TextEncoder().encode(text));
+    if (!expectedEgSha) {
+      expectedEgSha = computed;
+      document.getElementById('eg-expected-sha').textContent = expectedEgSha;
+    }
+    document.getElementById('eg-computed-sha').textContent = computed;
+    const match = computed === expectedEgSha;
+    const badge = document.getElementById('eg-crypto-badge');
+    const banner = document.getElementById('eg-crypto-status');
+    badge.className = 'badge ' + (match ? 'ok' : 'bad');
+    badge.textContent = match ? 'MATCH' : 'TAMPERED';
+    banner.className = 'status-banner ' + (match ? 'ok' : 'bad');
+    banner.textContent = match
+      ? label + ': Web Crypto SHA-256 matches committed result-abstain.json bit-for-bit (verifyEvidenceGateV1 passes offline & in CI).'
+      : label + ': TAMPER DETECTED — overriding overall from "unknown" to "supported" breaks certificateRoot / replayHash.';
+  }
+  document.getElementById('btn-eg-clean').addEventListener('click', () => {
+    verifyEgText(data.evidenceGate.abstain.resultRaw, 'Committed abstain certificate');
+  });
+  document.getElementById('btn-eg-tamper').addEventListener('click', () => {
+    const tampered = data.evidenceGate.abstain.resultRaw.replace('"overall": "unknown"', '"overall": "supported"');
+    verifyEgText(tampered, 'Tampered abstain certificate ("unknown" -> "supported")');
+  });
+  verifyEgText(data.evidenceGate.abstain.resultRaw, 'Committed abstain certificate');
 })();
 </script>
 </body>

@@ -1,0 +1,39 @@
+{
+  "version": "evidence-gate-v1",
+  "stateRoot": "sha256-2773b66e9bf57a122d24803160a299331c854cd38d89dd61aaa13ab9731684c7",
+  "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+  "evaluationRoot": "sha256-ba13f1ca8c50b10b5bed6382695f28ae360075d3c23741409ce30ca22973f807",
+  "principal": "box:reader",
+  "limits": {
+    "maxClaims": 1000,
+    "maxEvidencePerClaim": 100,
+    "maxClaimTextBytes": 10000
+  },
+  "claims": [
+    {
+      "id": "claim-pin-strictness",
+      "claimRoot": "sha256-c61d475fdcc238f54a36000c05db1ae2fad06523151368be5b720400da65d444",
+      "decision": "supported",
+      "reasons": [],
+      "evidence": [
+        "sha256-a574f7ba1416293cced6251b6e662db951e8280b4dc89cdae54559ea08bb26df:147:240:supports"
+      ]
+    },
+    {
+      "id": "claim-receipt-scope",
+      "claimRoot": "sha256-bd01efc953d157b7027ae8de7b48e66104fffc39223fa533c96c92f1b512e6f3",
+      "decision": "contested",
+      "reasons": [
+        "support-and-contradiction"
+      ],
+      "evidence": [
+        "sha256-3dd274d804ba6721fe4209141a76186fe5f6448d3a7c6c2ac436becef8215ac6:233:334:contradicts",
+        "sha256-dffa2ebbb2e026f05e61b5b9ca46670d20d9a6612acb59cef69f54cd4b050ee1:114:151:supports"
+      ]
+    }
+  ],
+  "overall": "contested",
+  "asOf": "2026-12-17T00:00:00Z",
+  "certificateRoot": "sha256-1ad25dabe54c152c03e2ebec19147690733906b1bc24ead7e23482ec07a710bd",
+  "replayHash": "sha256-dea4c7482ceafcd548025c827f683dfe107107c2184f5e68016b8bc15551736c"
+}

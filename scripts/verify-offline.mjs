@@ -7,10 +7,18 @@ import crypto from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packRoot = path.resolve(here, '..');
+
+async function loadEvidenceGate() {
+  const override = process.env.KNOLO_EVIDENCE_GATE?.trim();
+  if (override) {
+    return import(pathToFileURL(path.resolve(override)).href);
+  }
+  return import('@knolo/evidence-gate');
+}
 
 function runKnolo(args, { allowFail = false } = {}) {
   const customCli = process.env.KNOLO_CLI?.trim();
@@ -146,6 +154,42 @@ const withdrawnRes = runKnolo(
 );
 assert.notEqual(withdrawnRes.status, 0);
 
+// 5. Verify @knolo/evidence-gate contested vs abstain certificates & 1-field tamper check.
+const eg = await loadEvidenceGate();
+const egDir = path.join(packRoot, 'verification/evidence-gate');
+const derivedBytes = readFileSync(derivedV5);
+const egSummary = {};
+for (const mode of ['contested', 'abstain']) {
+  const reqJson = JSON.parse(
+    readFileSync(path.join(egDir, `request-${mode}.json`), 'utf8')
+  );
+  const resJson = JSON.parse(
+    readFileSync(path.join(egDir, `result-${mode}.json`), 'utf8')
+  );
+  const liveReq = {
+    image: derivedBytes,
+    principal: reqJson.principal,
+    policy: reqJson.policy,
+    claims: reqJson.claims,
+  };
+  eg.verifyEvidenceGateV1(resJson, liveReq);
+  const replayed = eg.evaluateEvidenceGateV1(liveReq);
+  assert.deepEqual(replayed, resJson, `replayed ${mode} result must match committed file`);
+  assert.equal(resJson.overall, mode === 'contested' ? 'contested' : 'unknown');
+
+  const tampered = structuredClone(resJson);
+  tampered.overall = 'supported';
+  assert.throws(
+    () => eg.verifyEvidenceGateV1(tampered, liveReq),
+    /certificate or replay hash mismatch/i
+  );
+  egSummary[mode] = {
+    overall: resJson.overall,
+    certificateRoot: resJson.certificateRoot,
+    replayHash: resJson.replayHash,
+  };
+}
+
 console.log(
   JSON.stringify(
     {
@@ -160,6 +204,8 @@ console.log(
       personaStateRoot: personaVerify.stateRoot,
       personaVerdict: personaVerify.verdict,
       personaWithdrawnFailedClosed: true,
+      evidenceGate: egSummary,
+      evidenceGateTamperRejected: true,
     },
     null,
     2

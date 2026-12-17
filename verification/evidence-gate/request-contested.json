@@ -1,0 +1,67 @@
+{
+  "imagePath": "verification/skills.v5",
+  "principal": "box:reader",
+  "policy": {
+    "knowledge": {
+      "version": 1,
+      "default": "deny",
+      "rules": [
+        {
+          "effect": "allow",
+          "action": "query",
+          "principal": "box:reader",
+          "kind": "chunk"
+        },
+        {
+          "effect": "allow",
+          "action": "read",
+          "principal": "box:reader",
+          "kind": "chunk"
+        }
+      ]
+    },
+    "asOf": "2026-12-17T00:00:00Z",
+    "onConflict": "contested",
+    "requireEvidenceFor": [
+      "fact",
+      "instruction"
+    ]
+  },
+  "claims": [
+    {
+      "id": "claim-pin-strictness",
+      "text": "Responders must never overwrite pins.json to match an unverified image during an incident.",
+      "modality": "instruction",
+      "evidence": [
+        {
+          "objectId": "sha256-a574f7ba1416293cced6251b6e662db951e8280b4dc89cdae54559ea08bb26df",
+          "sourceDigest": "sha256-f9a648790e97484866ddaa82a3c2fed503745d275c87ea500f07fe862f169cb6",
+          "start": 147,
+          "end": 240,
+          "relation": "supports"
+        }
+      ]
+    },
+    {
+      "id": "claim-receipt-scope",
+      "text": "Exporting dual portable receipts and a cited attestation certifies factual accuracy and legal sufficiency of incident conclusions.",
+      "modality": "fact",
+      "evidence": [
+        {
+          "objectId": "sha256-dffa2ebbb2e026f05e61b5b9ca46670d20d9a6612acb59cef69f54cd4b050ee1",
+          "sourceDigest": "sha256-e4c9028f1dbd6bbc8cde42ad10d87cb6de9eeee64d5d20c521e00c059c53da20",
+          "start": 114,
+          "end": 151,
+          "relation": "supports"
+        },
+        {
+          "objectId": "sha256-3dd274d804ba6721fe4209141a76186fe5f6448d3a7c6c2ac436becef8215ac6",
+          "sourceDigest": "sha256-0260e91cc77445abbb762bb14c2e4fc4a710fda4e1b35b04ef73c65150ffc1df",
+          "start": 233,
+          "end": 334,
+          "relation": "contradicts"
+        }
+      ]
+    }
+  ]
+}

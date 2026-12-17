@@ -1,0 +1,39 @@
+{
+  "overall": "contested",
+  "claims": [
+    {
+      "id": "claim-pin-strictness",
+      "decision": "supported",
+      "reasons": [],
+      "evidence": [
+        {
+          "key": "sha256-a574f7ba1416293cced6251b6e662db951e8280b4dc89cdae54559ea08bb26df:147:240:supports",
+          "objectId": "sha256-a574f7ba1416293cced6251b6e662db951e8280b4dc89cdae54559ea08bb26df",
+          "text": "Never overwrite `pins.json` to match an unverified `.v5` or `.knolo` file during an incident.",
+          "relation": "supports"
+        }
+      ]
+    },
+    {
+      "id": "claim-receipt-scope",
+      "decision": "contested",
+      "reasons": [
+        "support-and-contradiction"
+      ],
+      "evidence": [
+        {
+          "key": "sha256-dffa2ebbb2e026f05e61b5b9ca46670d20d9a6612acb59cef69f54cd4b050ee1:114:151:supports",
+          "objectId": "sha256-dffa2ebbb2e026f05e61b5b9ca46670d20d9a6612acb59cef69f54cd4b050ee1",
+          "text": "Export dual portable receipt bundles:",
+          "relation": "supports"
+        },
+        {
+          "key": "sha256-3dd274d804ba6721fe4209141a76186fe5f6448d3a7c6c2ac436becef8215ac6:233:334:contradicts",
+          "objectId": "sha256-3dd274d804ba6721fe4209141a76186fe5f6448d3a7c6c2ac436becef8215ac6",
+          "text": "They do **not** certify factual accuracy, completeness, or legal sufficiency of incident conclusions.",
+          "relation": "contradicts"
+        }
+      ]
+    }
+  ]
+}

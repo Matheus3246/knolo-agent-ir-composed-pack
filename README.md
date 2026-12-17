@@ -26,6 +26,7 @@ An open-licensed (**Apache-2.0**) [Knolo](https://github.com/HiveForensics-AI/kn
 | **Portable Receipts** | [`query-receipt-ordinary.json`](verification/receipts/query-receipt-ordinary.json) · [`query-receipt-redacted.json`](verification/receipts/query-receipt-redacted.json) | `receiptId`: `qr_20261217b2c3d4e5f6071829` · both `ok: true`, `integrity: "record-and-replay"` (`redactedCaller: false` vs `true`) |
 | **Verified Answer** | [`verified-answer.json`](verification/receipts/verified-answer.json) | `knolo-verified-answer-v1` · `bundleSha256`: `sha256-ca891d9f55c209e8e5cf323c1910c3da16f04dd0eb84182fc91d37bb50020da9` |
 | **Security Reviewer Persona** | [`persona/dist/security-reviewer.knolo`](persona/dist/security-reviewer.knolo) · [`persona/verify-report.json`](persona/verify-report.json) · [`persona/eval-report.json`](persona/eval-report.json) | `sha256`: `6dc4ba14b223e39bbbb5554a28dd45a36772c62217055c21a8f0b33cdcf1b8fb`<br>`stateRoot`: `sha256-7bfebb9a9caa18b5a6239e4f0a0a1038ba46ffdc26bd1b13e4fb526489dc68f8`<br>`unmet: []`, eval `score: 0.9192` (`pr_c1559cd0ef268025d319cc82`), `--withdrawn exemplars/triage.md` fails closed |
+| **Evidence Gate (`evidence-gate-v1`)** | [`verification/evidence-gate/`](verification/evidence-gate/) (`request-*`, `result-*`, `explain-*`) | Bound to `skills.v5` + `policy.json` (`box:reader`, 2 claims / 3 UTF-8 spans):<br>• `onConflict: "contested"` → `overall: "contested"`, `certificateRoot`: `sha256-1ad25dabe54c152c03e2ebec19147690733906b1bc24ead7e23482ec07a710bd`<br>• `onConflict: "abstain"` → `overall: "unknown"`, `certificateRoot`: `sha256-3d3d33c2fa020d099b85ab2aa2bd293014de391c5954c4cb32b77021068a5574`<br>1-field tamper (`"unknown"` → `"supported"`) rejected by `verifyEvidenceGateV1` |
 
 > **Key hygiene:** The Ed25519 signing key (`creator-private.pem`) used during `knolo persona build` is generated ephemerally in an OS temporary directory and is **never** written to or committed in this repository. Only the public key in `consent.json` and the signed `.knolo` image are committed, enabling full offline verification without private key material.
 
@@ -34,7 +35,7 @@ An open-licensed (**Apache-2.0**) [Knolo](https://github.com/HiveForensics-AI/kn
 Open [`explorer.html`](explorer.html) directly in any browser (zero external scripts or network calls), or inspect the live static build at **[`https://matheus3246.github.io/knolo-agent-ir-composed-pack/explorer.html`](https://matheus3246.github.io/knolo-agent-ir-composed-pack/explorer.html)**, to:
 - Trace the two-repo composition lineage (`knolo-agent-security-pack` → `knolo-agent-ir-composed-pack` → `compositionRoot` → `cited` `attestationRoot`).
 - Recompute `verified-answer.json` `bundleSha256` live in-browser via Web Crypto SHA-256 and click **Simulate 1-Char Receipt Tamper** (or upload a local `.json` bundle).
-- Inspect the side-by-side **Ordinary vs `--redact`** receipt diff, the **Security Reviewer Persona** boundary contract + eval receipt, and all four incident-response playbooks.
+- Inspect the side-by-side **Ordinary vs `--redact`** receipt diff, the **Security Reviewer Persona** boundary contract + eval receipt, all four incident-response playbooks, and **Tab 5 (`@knolo/evidence-gate` Contested vs Abstain)** with quoted UTF-8 spans and live certificate tamper detection.
 
 ## Replay a fresh MCP query
 
